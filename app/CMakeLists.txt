@@ -6,6 +6,9 @@
 
 cmake_minimum_required(VERSION 3.13.1)
 
+# Snippets in snippets/, e.g. -S sd-usb
+list(APPEND SNIPPET_ROOT ${CMAKE_CURRENT_LIST_DIR})
+
 # 1.8" ST7735 by default, override with -DEXTRA_DTC_OVERLAY_FILE
 if(NOT DEFINED EXTRA_DTC_OVERLAY_FILE)
   set(EXTRA_DTC_OVERLAY_FILE boards/efz_esp32s3_st7735_128x160.overlay)
@@ -26,6 +29,7 @@ target_sources_ifdef(CONFIG_APP_MODULE_ENV app PRIVATE
   src/modules/env/env.c
   src/modules/env/env_page.c
 )
+add_subdirectory_ifdef(CONFIG_APP_MODULE_SD src/modules/sd)
 target_sources_ifdef(CONFIG_APP_MODULE_IO app PRIVATE
   src/modules/io/io.c
   src/modules/io/io_page.c

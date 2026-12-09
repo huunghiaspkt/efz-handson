@@ -1,0 +1,5 @@
+# USB console and card reader: west build ... -S sd-usb
+name: sd-usb
+append:
+  EXTRA_DTC_OVERLAY_FILE: sd-usb.overlay
+  EXTRA_CONF_FILE: sd-usb.conf

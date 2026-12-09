@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: Apache-2.0
  *
- * LED1 blinks, LED2 follows BN1.
+ * LED1 blinks, LED2 follows BN1. In card reader mode the LEDs show card activity.
  */
 
 #include <zephyr/kernel.h>
@@ -10,6 +10,7 @@
 #include <zephyr/logging/log.h>
 
 #include "lcd/lcd_show.h"
+#include "modules/sd/sd.h"
 
 LOG_MODULE_REGISTER(io, CONFIG_APP_LOG_LEVEL);
 
@@ -26,8 +27,10 @@ static void on_key(struct input_event *evt, void *user_data)
 	case INPUT_KEY_0:		/* BN1 */
 		LOG_INF("BN1 %s", evt->value ? "pressed" : "released");
 		lcd_show_button(0, evt->value);
-		gpio_pin_set_dt(&led2, evt->value);
-		lcd_show_led(1, evt->value);
+		if (!(IS_ENABLED(CONFIG_APP_SD_READER) && sd_reader_active())) {
+			gpio_pin_set_dt(&led2, evt->value);
+			lcd_show_led(1, evt->value);
+		}
 		break;
 	case INPUT_KEY_1:		/* BN2 */
 		LOG_INF("BN2 %s", evt->value ? "pressed" : "released");
@@ -47,10 +50,13 @@ static void io_thread(void *p1, void *p2, void *p3)
 	gpio_pin_configure_dt(&led2, GPIO_OUTPUT_INACTIVE);
 
 	while (true) {
+		k_msleep(500);
+		if (IS_ENABLED(CONFIG_APP_SD_READER) && sd_reader_active()) {
+			continue;
+		}
 		on = !on;
 		gpio_pin_set_dt(&led1, on);
 		lcd_show_led(0, on);
-		k_msleep(500);
 	}
 }
 

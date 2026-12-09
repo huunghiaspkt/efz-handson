@@ -2,3 +2,16 @@
 &sht30 {
 	compatible = "embeddedfun,sht30";
 };
+
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/* BN1/BN2 single and double press for the microSD browser. */
+/ {
+	double_tap {
+		compatible = "zephyr,input-double-tap";
+		input-codes = <INPUT_KEY_0>, <INPUT_KEY_1>;		/* BN1, BN2 */
+		single-tap-codes = <INPUT_KEY_DOWN>, <INPUT_KEY_UP>;	/* next, previous */
+		double-tap-codes = <INPUT_KEY_ENTER>, <INPUT_KEY_ENTER>;	/* open */
+		double-tap-delay-ms = <500>;
+	};
+};

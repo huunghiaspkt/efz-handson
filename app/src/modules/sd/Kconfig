@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_MODULE_SD
+	bool "microSD card browser"
+	default y
+	select INPUT
+	select DISK_ACCESS
+	select DISK_DRIVER_SDMMC
+	select FILE_SYSTEM
+	select FAT_FILESYSTEM_ELM
+
+config APP_SD_READER
+	bool "Card reader over USB (hold BN1)"
+	depends on APP_MODULE_SD && USBD_MSC_CLASS && USBD_CDC_ACM_CLASS
+	default y

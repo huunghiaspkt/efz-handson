@@ -9,6 +9,7 @@
 menu "Modules"
 rsource "src/modules/env/Kconfig"
 rsource "src/modules/io/Kconfig"
+rsource "src/modules/sd/Kconfig"
 endmenu
 
 menu "Zephyr"

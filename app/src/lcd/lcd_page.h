@@ -9,6 +9,7 @@
 
 #include <stddef.h>
 #include <zephyr/init.h>
+#include <zephyr/devicetree.h>
 #include <zephyr/zbus/zbus.h>
 #include <lvgl.h>
 
@@ -21,8 +22,8 @@
 #define LCD_COLOR_MUTED		0x8A96A3
 
 /* Page area, between the header and the dots */
-#define LCD_PAGE_W		128
-#define LCD_PAGE_H		126
+#define LCD_PAGE_W		DT_PROP(DT_CHOSEN(zephyr_display), width)
+#define LCD_PAGE_H		(DT_PROP(DT_CHOSEN(zephyr_display), height) - 34)
 
 struct lcd_page {
 	const char *title;

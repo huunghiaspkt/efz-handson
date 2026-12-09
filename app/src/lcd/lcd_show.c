@@ -35,6 +35,10 @@ ZBUS_CHAN_DEFINE(lcd_button_chan, struct lcd_io_msg, NULL, NULL,
 		 ZBUS_OBSERVERS(lcd_sub), ZBUS_MSG_INIT(0));
 ZBUS_CHAN_DEFINE(lcd_led_chan, struct lcd_io_msg, NULL, NULL,
 		 ZBUS_OBSERVERS(lcd_sub), ZBUS_MSG_INIT(0));
+ZBUS_CHAN_DEFINE(lcd_files_chan, struct lcd_files_msg, NULL, NULL,
+		 ZBUS_OBSERVERS(lcd_sub), ZBUS_MSG_INIT(0));
+ZBUS_CHAN_DEFINE(lcd_text_chan, struct lcd_text_msg, NULL, NULL,
+		 ZBUS_OBSERVERS(lcd_sub), ZBUS_MSG_INIT(0));
 /* BOOT: next page */
 ZBUS_CHAN_DEFINE(lcd_next_page_chan, int, NULL, NULL,
 		 ZBUS_OBSERVERS(lcd_sub), ZBUS_MSG_INIT(0));
@@ -89,6 +93,16 @@ void lcd_show_led(int idx, bool on)
 	struct lcd_io_msg msg = {.idx = idx, .on = on};
 
 	publish(&lcd_led_chan, &msg);
+}
+
+void lcd_show_files(const struct lcd_files_msg *files)
+{
+	publish(&lcd_files_chan, files);
+}
+
+void lcd_show_text(const struct lcd_text_msg *text)
+{
+	publish(&lcd_text_chan, text);
 }
 
 static void on_key(struct input_event *evt, void *user_data)
@@ -209,6 +223,8 @@ static void lcd_thread(void *p1, void *p2, void *p3)
 		int i;
 		struct lcd_accel_msg accel;
 		struct lcd_io_msg io;
+		struct lcd_files_msg files;
+		struct lcd_text_msg text;
 	} msg;
 	uint32_t wait_ms = 0;
 
