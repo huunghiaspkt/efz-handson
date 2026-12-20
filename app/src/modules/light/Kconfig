@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_MODULE_LIGHT
+	bool "LED brightness with PWM (BN1/BN2)"
+	default y
+	select PWM
+	select INPUT
+	select PINCTRL_NON_STATIC

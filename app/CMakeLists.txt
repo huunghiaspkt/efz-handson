@@ -30,6 +30,7 @@ target_sources_ifdef(CONFIG_APP_MODULE_ENV app PRIVATE
   src/modules/env/env_page.c
 )
 add_subdirectory_ifdef(CONFIG_APP_MODULE_SD src/modules/sd)
+add_subdirectory_ifdef(CONFIG_APP_MODULE_LIGHT src/modules/light)
 target_sources_ifdef(CONFIG_APP_MODULE_IO app PRIVATE
   src/modules/io/io.c
   src/modules/io/io_page.c

@@ -32,6 +32,7 @@ USBD_DEFINE_MSC_LUN(sd, "SDR", "EFZ", "microSD", "1.00");
 static const struct gpio_dt_spec led_read = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
 static const struct gpio_dt_spec led_write = GPIO_DT_SPEC_GET(DT_ALIAS(led1), gpios);
 static bool reader_on;
+static atomic_t leds_owned;
 
 static void leds_off(struct k_work *work)
 {
@@ -40,8 +41,24 @@ static void leds_off(struct k_work *work)
 }
 static K_WORK_DELAYABLE_DEFINE(leds_off_work, leds_off);
 
+void sd_usb_leds(bool take)
+{
+	if (take) {
+		gpio_pin_configure_dt(&led_read, GPIO_OUTPUT_INACTIVE);
+		gpio_pin_configure_dt(&led_write, GPIO_OUTPUT_INACTIVE);
+		atomic_set(&leds_owned, 1);
+	} else {
+		atomic_set(&leds_owned, 0);
+		k_work_cancel_delayable(&leds_off_work);
+		leds_off(NULL);
+	}
+}
+
 static void blink(const struct gpio_dt_spec *led)
 {
+	if (!atomic_get(&leds_owned)) {
+		return;
+	}
 	gpio_pin_set_dt(led, 1);
 	k_work_reschedule(&leds_off_work, K_MSEC(30));
 }
