@@ -32,6 +32,10 @@ struct lcd_page {
 	void (*create)(lv_obj_t *parent);
 	/* Called for each lcd_show_*() message, hidden or not */
 	void (*on_msg)(const struct zbus_channel *chan, const void *msg);
+	/* Page shown: take the peripherals it needs (optional) */
+	void (*start)(void);
+	/* Page left: give them back, all off (optional) */
+	void (*stop)(void);
 };
 
 int lcd_page_register(const struct lcd_page *page);
@@ -43,6 +47,22 @@ int lcd_page_register(const struct lcd_page *page);
 		.accent = _accent,					\
 		.create = _create,					\
 		.on_msg = _on_msg,					\
+	};								\
+	static int name##_register(void)				\
+	{								\
+		return lcd_page_register(&name);			\
+	}								\
+	SYS_INIT(name##_register, APPLICATION, order)
+
+/* A page that is an app: start() when shown, stop() when left */
+#define LCD_APP_DEFINE(name, order, _title, _accent, _create, _on_msg, _start, _stop) \
+	static const struct lcd_page name = {				\
+		.title = _title,					\
+		.accent = _accent,					\
+		.create = _create,					\
+		.on_msg = _on_msg,					\
+		.start = _start,					\
+		.stop = _stop,						\
 	};								\
 	static int name##_register(void)				\
 	{								\

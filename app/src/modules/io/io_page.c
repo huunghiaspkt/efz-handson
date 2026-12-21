@@ -7,6 +7,9 @@
 #include "lcd/lcd_page.h"
 #include "lcd/lcd_show.h"
 
+void io_start(void);
+void io_stop(void);
+
 #define GREEN	0x3DDC84
 
 static lv_obj_t *pills[2];
@@ -86,4 +89,4 @@ static void on_msg(const struct zbus_channel *chan, const void *msg)
 	}
 }
 
-LCD_PAGE_DEFINE(io_page, 3, "I/O", GREEN, create, on_msg);
+LCD_APP_DEFINE(io_page, 3, "I/O", GREEN, create, on_msg, io_start, io_stop);

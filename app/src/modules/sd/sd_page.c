@@ -6,6 +6,7 @@
 
 #include "lcd/lcd_page.h"
 #include "lcd/lcd_show.h"
+#include "sd.h"
 
 #define BLUE		0x38BDF8
 #define ROW_H		16
@@ -90,4 +91,4 @@ static void on_msg(const struct zbus_channel *chan, const void *msg)
 	}
 }
 
-LCD_PAGE_DEFINE(sd_page, 2, "microSD", BLUE, create, on_msg);
+LCD_APP_DEFINE(sd_page, 2, "microSD", BLUE, create, on_msg, sd_app_start, sd_app_stop);

@@ -15,3 +15,50 @@
 		double-tap-delay-ms = <500>;
 	};
 };
+
+/* LED1 (GPIO46) and LED2 (GPIO45) on the LEDC PWM controller, 1 kHz. */
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/ {
+	pwmleds {
+		compatible = "pwm-leds";
+
+		pwm_led1: pwm_led1 {
+			pwms = <&ledc0 0 PWM_MSEC(1) PWM_POLARITY_NORMAL>;
+			label = "PWM LED1";
+		};
+
+		pwm_led2: pwm_led2 {
+			pwms = <&ledc0 1 PWM_MSEC(1) PWM_POLARITY_NORMAL>;
+			label = "PWM LED2";
+		};
+	};
+};
+
+&pinctrl {
+	ledc0_default: ledc0_default {
+		group1 {
+			pinmux = <LEDC_CH0_GPIO46>,
+				 <LEDC_CH1_GPIO45>;
+			output-enable;
+		};
+	};
+};
+
+&ledc0 {
+	pinctrl-0 = <&ledc0_default>;
+	pinctrl-names = "default";
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel0@0 {
+		reg = <0x0>;
+		timer = <0>;
+	};
+
+	channel1@1 {
+		reg = <0x1>;
+		timer = <0>;
+	};
+};

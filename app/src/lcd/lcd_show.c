@@ -39,6 +39,8 @@ ZBUS_CHAN_DEFINE(lcd_files_chan, struct lcd_files_msg, NULL, NULL,
 		 ZBUS_OBSERVERS(lcd_sub), ZBUS_MSG_INIT(0));
 ZBUS_CHAN_DEFINE(lcd_text_chan, struct lcd_text_msg, NULL, NULL,
 		 ZBUS_OBSERVERS(lcd_sub), ZBUS_MSG_INIT(0));
+ZBUS_CHAN_DEFINE(lcd_light_chan, int, NULL, NULL,
+		 ZBUS_OBSERVERS(lcd_sub), ZBUS_MSG_INIT(0));
 /* BOOT: next page */
 ZBUS_CHAN_DEFINE(lcd_next_page_chan, int, NULL, NULL,
 		 ZBUS_OBSERVERS(lcd_sub), ZBUS_MSG_INIT(0));
@@ -105,6 +107,11 @@ void lcd_show_text(const struct lcd_text_msg *text)
 	publish(&lcd_text_chan, text);
 }
 
+void lcd_show_light(int percent)
+{
+	publish(&lcd_light_chan, &percent);
+}
+
 static void on_key(struct input_event *evt, void *user_data)
 {
 	int next = 1;
@@ -157,8 +164,20 @@ static lv_obj_t *box(lv_obj_t *parent, int32_t w, int32_t h, uint32_t color)
 
 static void show_page(size_t n)
 {
+	static const struct lcd_page *running;
 	const struct lcd_page *page = pages[n];
 	int32_t x = (LCD_PAGE_W - (int32_t)(page_count - 1) * 8 - 10) / 2;
+
+	/* The app on screen owns its peripherals: stop the old one first */
+	if (running != page) {
+		if (running && running->stop) {
+			running->stop();
+		}
+		if (page->start) {
+			page->start();
+		}
+		running = page;
+	}
 
 	current = n;
 	LOG_INF("page %u/%u %s", (unsigned int)n + 1, (unsigned int)page_count, page->title);

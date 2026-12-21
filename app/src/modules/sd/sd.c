@@ -40,6 +40,7 @@ static bool mounted;
 static char format[LCD_NAME_LEN];
 static bool reader;
 static bool card_in;
+static atomic_t active;
 
 #define NO_CARD "No card.\n\nInsert a FAT32 or\nexFAT card."
 
@@ -48,7 +49,7 @@ static void on_key(struct input_event *evt, void *user_data)
 	static int64_t bn1_down;
 	enum key key;
 
-	if (evt->type != INPUT_EV_KEY) {
+	if (evt->type != INPUT_EV_KEY || !atomic_get(&active)) {
 		return;
 	}
 
@@ -80,6 +81,22 @@ static void on_key(struct input_event *evt, void *user_data)
 	}
 }
 INPUT_CALLBACK_DEFINE(NULL, on_key, NULL);
+
+void sd_app_start(void)
+{
+	if (IS_ENABLED(CONFIG_APP_SD_READER)) {
+		sd_usb_leds(true);
+	}
+	atomic_set(&active, 1);
+}
+
+void sd_app_stop(void)
+{
+	atomic_set(&active, 0);
+	if (IS_ENABLED(CONFIG_APP_SD_READER)) {
+		sd_usb_leds(false);
+	}
+}
 
 static void show_message(const char *title, const char *body)
 {

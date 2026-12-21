@@ -41,6 +41,7 @@ struct lcd_text_msg {
 
 ZBUS_CHAN_DECLARE(lcd_temperature_chan, lcd_humidity_chan, lcd_accel_chan,
 		  lcd_button_chan, lcd_led_chan, lcd_files_chan, lcd_text_chan);
+ZBUS_CHAN_DECLARE(lcd_light_chan);
 
 void lcd_show_temperature(float celsius);
 void lcd_show_humidity(float percent);
@@ -49,5 +50,6 @@ void lcd_show_button(int idx, bool pressed);	/* 0 BN1, 1 BN2, 2 BOOT */
 void lcd_show_led(int idx, bool on);		/* 0 LED1, 1 LED2 */
 void lcd_show_files(const struct lcd_files_msg *files);
 void lcd_show_text(const struct lcd_text_msg *text);
+void lcd_show_light(int percent);		/* 0..100 */
 
 #endif /* APP_LCD_SHOW_H_ */
